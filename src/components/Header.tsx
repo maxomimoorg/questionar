@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Avatar } from "./Avatar";
 import { InfoModal } from "./InfoModal";
 import { useStore } from "@/lib/store";
+import { useTutorialAttention } from "@/lib/tutorial-attention";
 import { handleOf } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +15,7 @@ export function Header() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [shrunk, setShrunk] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const { needsAttention, markOpened } = useTutorialAttention("header");
 
   const identity = state.identity;
   const handle = handleOf(identity);
@@ -85,9 +87,10 @@ export function Header() {
             aria-label="Informazioni sull'app"
             onClick={(e) => {
               e.stopPropagation();
+              markOpened();
               setInfoOpen(true);
             }}
-            className="header-action"
+            className={`header-action ${needsAttention ? "tutorial-attention" : ""}`}
           >
             <Info size={18} />
           </Button>

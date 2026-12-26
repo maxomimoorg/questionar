@@ -1,8 +1,6 @@
 # Attività correnti
-- [ ] Allineare a beta mantenendo dati locali, asset e configurazione compatibile.
-- [ ] Timer globale richieste: formula concordata e reset 24 ore, con test.
-- [ ] Slider solo trascinamento, con verifica scorrimento/tastiera.
-- [ ] Modalità 1 alla volta in entrambi i questionari, risposte reciproche e completamento.
-- [ ] Screenshot da profili di prova e README con questionar.date.
-- [ ] Test, verifica browser e commit finale.
-- [ ] Verifica su dispositivi reali e relay: attende prove dell’utente.
+- [x] Sistemare intestazione onboarding, griglia da 6 emoji e logo circolare.
+- [x] Aggiungere richiamo Info con prime aperture indipendenti e aggiornare i test.
+- [x] Verificare test e typecheck: 248 test superati, nessun errore; desktop e mobile a 320 px controllati.
+- [x] Fare commit in italiano.
+- [ ] Verifica su dispositivi reali e relay: attende prove dell’utente, fuori da questo intervento.

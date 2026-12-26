@@ -2,53 +2,32 @@
   "source": "https://github.com/maxomimoorg/questionar/tree/beta",
   "capabilities": [
     {
-      "capability": "IndexedDB local profiles",
-      "source": "beta",
-      "outcome": "preserve",
-      "status": "verification_pending",
-      "next_action": "tests and browser"
+      "capability": "code, routes, static assets, tests and documentation",
+      "source": "beta archive",
+      "outcome": "targeted import excluding repository metadata and generated files",
+      "status": "verified",
+      "next_action": "none"
     },
     {
-      "capability": "P2P Cloudflare relay and QR invites",
-      "source": "beta",
-      "outcome": "preserve",
-      "status": "verification_pending",
-      "next_action": "tests and browser"
+      "capability": "local profiles and identity",
+      "source": "src/lib/db.ts and store.tsx",
+      "outcome": "preserve zero-server browser IndexedDB as explicitly requested; no hosted data or identity migration",
+      "status": "verified",
+      "next_action": "none"
     },
     {
-      "capability": "PNG backups",
-      "source": "beta",
-      "outcome": "preserve",
-      "status": "verification_pending",
-      "next_action": "tests and browser"
-    },
-    {
-      "capability": "password-protected questionnaires",
-      "source": "beta",
-      "outcome": "preserve",
-      "status": "verification_pending",
-      "next_action": "tests and browser"
-    },
-    {
-      "capability": "favorites and fixed emoji grid",
-      "source": "beta",
-      "outcome": "preserve",
-      "status": "verification_pending",
-      "next_action": "tests and browser"
-    },
-    {
-      "capability": "diagnostics",
-      "source": "beta",
-      "outcome": "preserve",
-      "status": "verification_pending",
-      "next_action": "tests and browser"
-    },
-    {
-      "capability": "static local assets",
-      "source": "beta",
-      "outcome": "preserve",
-      "status": "verification_pending",
-      "next_action": "tests and browser"
+      "capability": "P2P relay, encryption, PNG transport and offline support",
+      "source": "src/lib/p2p.ts, relay/, public/sw.js",
+      "outcome": "preserve source code and external provider unchanged",
+      "status": "preserved",
+      "next_action": "local preview verification; real relay/device verification requires external testing"
     }
-  ]
+  ],
+  "verification": {
+    "browser": "desktop 1280x1800 and mobile 320x740; no page errors; equal-width pills, slider order, one-line labels, drag and ignored track tap",
+    "screenshots": "docs/screenshots; canonical Io/Luna/Sole fixtures",
+    "relay": "blocked in browser checks; real external relay and physical devices not verified",
+    "tests": "bunx vitest run --maxWorkers=2: 39 files, 243 tests passed",
+    "typecheck": "latest platform check: build OK"
+  }
 }

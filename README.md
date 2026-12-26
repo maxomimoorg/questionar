@@ -8,6 +8,24 @@ Il questionario generale ed Erotismo si possono proteggere con due password indi
 vedono medie per ruolo e dispersione per categoria, mentre risposte, commenti e domande personalizzate viaggiano cifrati
 (PBKDF2 + AES-256-GCM).
 
+## Schermate principali
+
+Schermate reali ottenute con i profili di prova **Io, Luna e Sole**
+([trio di collaudo](docs/DOCUMENTAZIONE.md#trio-collaudo)); non sono dati di utenti reali.
+Le immagini sono file PNG statici locali in `docs/screenshots/`.
+
+| Questionario generale | Erotismo | Rubrica |
+| --- | --- | --- |
+| ![Profilo Io e questionario generale](docs/screenshots/profilo-desktop.png) | ![Questionario Erotismo del profilo Io](docs/screenshots/erotismo-desktop.png) | ![Rubrica con Luna e Sole](docs/screenshots/rubrica-desktop.png) |
+
+| Confronto a tre | 1 alla volta |
+| --- | --- |
+| ![Confronto tra Io, Luna e Sole](docs/screenshots/confronto-desktop.png) | ![Slider sopra le cinque risposte rapide](docs/screenshots/una-alla-volta-desktop.png) |
+
+| Barra su mobile (320 px) | Fare / Ricevere su mobile |
+| --- | --- |
+| ![Tre pillole di uguale larghezza sul telefono](docs/screenshots/profilo-mobile.png) | ![Slider sopra ciascuna riga Fare e Ricevere](docs/screenshots/fare-ricevere-mobile.png) |
+
 ## Documentazione
 
 Il [manuale unico di QuestionAR](docs/DOCUMENTAZIONE.md) raccoglie la documentazione

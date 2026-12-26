@@ -9,7 +9,7 @@ import { isReciprocal, type ProtectedSection } from "@/lib/questions";
 import { giveOf, receiveOf, reciprocalValue } from "@/lib/types";
 import { activeQuestions, unansweredQuestions, nextUnanswered, NORMAL_CHOICES, CRITICAL_CHOICES, remapCriticalValue } from "@/lib/one-by-one";
 
-const LABELS = ["NO!", "forse no", "forse", "forse sì", "SÌ!"];
+const LABELS = ["NO!", "No?", "Boh", "Sì?", "SÌ!"];
 export function OneByOneDialog({ section, onClose }: { section: ProtectedSection; onClose: () => void }) {
   const { state, questions, setAnswer } = useStore();
   const active = activeQuestions(questions, state, section);
@@ -45,13 +45,13 @@ export function OneByOneDialog({ section, onClose }: { section: ProtectedSection
   const choices = (value: number | undefined, side?: "give" | "receive") => (
     <div className="space-y-3">
       {side && <p className="text-[14px] font-bold text-brand">{side === "give" ? "Fare" : "Ricevere"}</p>}
-      <div className="grid grid-cols-2 gap-2">
+      <AnswerSlider {...(side ? { label: side === "give" ? "Fare" : "Ricevere" } : {})} value={value ?? 50} answered={answer.answered && value !== undefined} onCommit={v => save(v, side)} />
+      <div className="grid grid-cols-5 gap-1 sm:gap-2">
         {LABELS.map((label, i) => {
           const choice = (answer.critical ? CRITICAL_CHOICES : NORMAL_CHOICES)[i] ?? 50;
-          return <Button key={label} variant={answer.answered && value === choice ? "default" : "secondary"} aria-pressed={answer.answered && value === choice} onClick={() => save(choice, side)} className={`rounded-full ${i === 2 ? "col-span-2 mx-auto w-1/2" : ""}`}>{label}</Button>;
+          return <Button key={label} variant={answer.answered && value === choice ? "default" : "secondary"} aria-pressed={answer.answered && value === choice} onClick={() => save(choice, side)} className="h-9 w-full min-w-0 rounded-full px-1 text-[12px] whitespace-nowrap sm:px-3 sm:text-[14px]">{label}</Button>;
         })}
       </div>
-      <AnswerSlider {...(side ? { label: side === "give" ? "Fare" : "Ricevere" } : {})} value={value ?? 50} answered={answer.answered && value !== undefined} onCommit={v => save(v, side)} />
     </div>
   );
   const previousPosition = history.slice(0, position).reduce((last, id, i) => active.some(q => q.id === id) ? i : last, -1);

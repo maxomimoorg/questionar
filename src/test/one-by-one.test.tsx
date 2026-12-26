@@ -20,6 +20,16 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("one by one", () => {
+  it.each([
+    ["NO!", 5, 0], ["No?", 30, 25], ["Boh", 50, 50], ["Sì?", 70, 75], ["SÌ!", 95, 100],
+  ] as const)("saves %s with unchanged normal and critical values", async (label, normal, critical) => {
+    open(); const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: label }));
+    expect(api.state.answers[simple.id]?.value).toBe(normal);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Critica" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: label }));
+    expect(api.state.answers[simple.id]?.value).toBe(critical);
+  });
   it.each([[5,0],[30,25],[50,50],[70,75],[95,100]])("maps %i to %i when critical and back", (normal, critical) => { expect(remapCriticalValue(normal,true)).toBe(critical); expect(remapCriticalValue(critical,false)).toBe(normal); });
   it("does not remap arbitrary slider values", () => expect(remapCriticalValue(63,true)).toBe(63));
   it("excludes hidden categories and partially answered reciprocal questions remain unfinished", () => {
@@ -49,7 +59,7 @@ describe("one by one", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Indietro" }));
     expect(within(dialog).getByRole("heading", { name: simple.text })).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Avanti" }));
-    const choices = within(dialog).getAllByRole("button", { name: "forse sì" });
+    const choices = within(dialog).getAllByRole("button", { name: "Sì?" });
     fireEvent.click(choices[0]!);
     expect(api.state.answers[paired.id]?.giveValue).toBe(70);
     expect(within(dialog).queryByText(/Hai risposto a tutte/)).toBeNull();

@@ -183,7 +183,7 @@ export function InfoModal({ onClose }: { onClose: () => void }) {
             alt="Logo QuestionAR"
             width={40}
             height={40}
-            className="size-10 shrink-0 rounded-lg object-contain"
+            className="size-10 shrink-0 rounded-full object-cover"
           />
           <div className="min-w-0 flex-1">
             <h1

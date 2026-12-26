@@ -3,7 +3,7 @@
 import { rollPickerEmojis } from "./emoji";
 
 export const ONBOARDING_GRID_KEY = "questionar_onboarding_grid";
-export const GRID_SIZE = 9;
+export const GRID_SIZE = 6;
 
 type KV = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 

@@ -2,8 +2,8 @@
 
 # Stella polare
 
-Le persone scoprono quanto sono davvero compatibili con qualcuno che conoscono
+Le persone scoprono dove desideri e limiti coincidono davvero con quelli di un partner.
 
 ## Metrica
 
-Confronti di compatibilità mostrati con una persona collegata ogni settimana
+Confronti di compatibilità aperti con una persona connessa ogni settimana

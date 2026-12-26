@@ -3,7 +3,7 @@
 Documentazione tecnica e funzionale unica di QuestionAR. Ogni sezione ha un'ancora stabile
 (`#nome-sezione`) da usare nei link, nel codice e nei report.
 
-**Ultimo aggiornamento:** 13 novembre 2026. [Torna al README](../README.md).
+**Ultimo aggiornamento:** 26 dicembre 2026. [Torna al README](../README.md).
 
 **Versione dell'app:** campo `version` di `package.json` (unica fonte, vedi [Modalità diagnostica](#diagnostica)).
 
@@ -13,12 +13,14 @@ Documentazione tecnica e funzionale unica di QuestionAR. Ogni sezione ha un'anco
    - [Dati locali e un profilo per dispositivo](#dati-locali)
    - [Connessioni P2P e relay](#p2p)
    - [Richieste ricevute da offline e presenza](#richieste-offline)
+   - [Timer globale incrementale delle richieste](#timer-richieste)
    - [Backup con scheda PNG](#backup-png)
 2. [Avvio rapido e funzionamento offline](#avvio-offline)
    - [Caratteri inclusi](#caratteri)
    - [Service worker](#service-worker)
 3. [Questionario e categorie](#categorie)
-   - [Espandi / Comprimi tutte](#espandi-comprimi)
+   - [Barra a tre pillole uguali](#espandi-comprimi)
+   - [Modalità 1 alla volta e slider](#una-alla-volta)
    - [Conteggio del completamento](#completamento)
    - [Nascondere categorie e domande](#nascondere)
    - [Erotismo](#erotismo)
@@ -95,6 +97,28 @@ QuestionAR non ha bisogno di restare aperta per ricevere le richieste di conness
 - Il chiarimento per l'utente è in **Rubrica → Richieste** e nel capitolo «Connettersi e confrontare»
   del tutorial (Info). La vecchia modalità «Resta in ascolto» è stata rimossa.
 
+<a id="timer-richieste"></a>
+
+### Timer globale incrementale delle richieste
+
+Le richieste manuali e quelle da QR condividono un unico timer locale, non un timer per
+contatto (`src/lib/request-cooldown.ts`). Si contano solo le richieste accodate con successo:
+errori e invii offline non incrementano il contatore. Durante l'invio o l'attesa, un nuovo
+invio è bloccato; la Rubrica mostra il tempo residuo. Con Web Locks gli invii vengono
+serializzati anche tra schede.
+
+La prima richiesta è immediata. Dopo la richiesta numero `n`, l'attesa è:
+
+- per `1 ≤ n < 30`: `round(540 ** ((n - 1) / 28))` secondi;
+- da `n = 30`: `(n - 20) * 60` secondi.
+
+Esempi: dopo la prima 1 s, dopo la decima 8 s, dopo la ventinovesima 9 minuti,
+dopo la trentesima 10 minuti, dopo la quarantesima 20 minuti. La finestra si azzera
+24 ore dopo la prima richiesta conteggiata, non dopo l'ultima. Contatore e scadenza sono
+salvati in `localStorage` (`questionar.requestWindow`) e sopravvivono alle ricariche;
+se lo storage non è disponibile restano in memoria. È un freno nell'app, non un limite
+imposto dal relay. Protocollo e comportamento per handle restano invariati.
+
 <a id="backup-png"></a>
 
 ### Backup con scheda PNG
@@ -145,14 +169,40 @@ iframe, sugli host di anteprima Lovable o con `?sw=off` (che rimuove anche il wo
 
 <a id="espandi-comprimi"></a>
 
-### Espandi / Comprimi tutte
+### Barra a tre pillole uguali
 
-Un pulsante a pillola apre o chiude tutte le categorie insieme nel questionario principale (tra bio e
-domande), nel confronto principale, in Erotismo e nel confronto Erotismo. Il testo indica l'azione
-disponibile: con categorie miste propone «Espandi tutte».
+Nel questionario generale e in Erotismo la barra contiene, nell'ordine, **1 alla volta**,
+**Proteggi con password / Password attiva** ed **Espandi tutte / Comprimi tutte**.
+Le tre pillole occupano colonne della stessa larghezza (`grid-cols-3`), con testo centrato,
+spaziatura compatta e possibilità di andare a capo sui telefoni stretti: la password
+non allarga più la sola colonna centrale (`ExpandAllPill` in `src/components/CategoryControls.tsx`).
 
-Alla sua sinistra, nel questionario principale e in Erotismo, la pillola «Proteggi con password»
-gestisce la password di quel questionario (vedi [Protezione con password](#password)).
+Il comando Espandi/Comprimi apre o chiude tutte le categorie visibili; con categorie miste
+propone «Espandi tutte». Nei confronti, dove non è presente «1 alla volta», resta il
+layout preesistente. La pillola password gestisce solo il questionario corrente.
+
+<a id="una-alla-volta"></a>
+
+### Modalità 1 alla volta e slider
+
+«1 alla volta» apre un dialogo per le domande attive del questionario corrente
+(`src/components/OneByOneDialog.tsx`, regole in `src/lib/one-by-one.ts`). Il cursore è
+**sopra** una sola riga compatta di cinque pillole: **NO! / No? / Boh / Sì? / SÌ!**.
+Le pillole non mostrano percentuali; i valori restano `[5, 30, 50, 70, 95]`, oppure
+`[0, 25, 50, 75, 100]` per una domanda critica. Nelle domande reciproche ogni blocco
+**Fare** e **Ricevere** ha il proprio slider sopra la propria riga di cinque risposte.
+
+Si salvano risposta, commento facoltativo e flag critico sul dispositivo. È possibile
+nascondere la domanda, tornare indietro, passare alla prossima non completata oppure
+sceglierne una casuale. Le categorie nascoste non vengono proposte; le domande reciproche
+restano incomplete finché non sono stati compilati entrambi i lati. Al completamento
+si può passare all'altro questionario, se ha ancora domande da rispondere.
+
+**Slider solo trascinabile:** con il puntatore si prende e trascina il cursore; toccare
+la traccia o il cursore senza spostarlo non salva una risposta. Sulla traccia si può
+scorrere verticalmente la pagina. Restano disponibili le frecce sinistra/destra da
+tastiera, un punto per pressione (`src/components/AnswerSlider.tsx`). Colori e risposta
+salvata si aggiornano al rilascio, non durante il trascinamento.
 
 <a id="completamento"></a>
 
@@ -335,9 +385,9 @@ Il «±» è sempre grigio, non colorato.
 
 ### Interfaccia
 
-- **Profilo:** la scheda mostra gli slider «Fare» e «Ricevere» (trascinamento, tocco sulla
-  traccia, frecce da tastiera). Commento, domanda critica e nascondi valgono per l'intera
-  domanda. Toccando un solo slider la risposta è parziale: l'altro resta neutro («?») e la
+- **Profilo:** la scheda mostra gli slider «Fare» e «Ricevere» (solo trascinamento del
+  cursore con il puntatore, oppure frecce da tastiera; il tocco sulla traccia non risponde). Commento, domanda critica e nascondi valgono per l'intera
+  domanda. Compilando un solo slider la risposta è parziale: l'altro resta neutro («?») e la
   scheda invita a completarlo.
 - **Confronto:** per ogni direzione c'è una traccia «Io faccio ➔ Luna riceve» /
   «Luna fa ➔ io ricevo» con il proprio punteggio; sotto, la compatibilità della domanda.
@@ -552,9 +602,14 @@ dei dati salvati; i vecchi contatti marcati come «consigliati» diventano prefe
 
 ### Onboarding: griglia emoji congelata
 
-Le 9 emoji proposte al primo accesso vengono salvate in `localStorage`
+Le 6 emoji proposte al primo accesso, disposte in due righe e tre colonne, vengono salvate in `localStorage`
 (`questionar_onboarding_grid`) e riutilizzate a ogni ricarica finché il profilo non è creato;
 la chiave viene rimossa solo dopo la creazione riuscita dell'identità (`src/lib/onboarding-grid.ts`).
+Le vecchie griglie da 9 emoji vengono sostituite al primo caricamento. Il logo circolare affianca
+a sinistra titolo e introduzione, senza ulteriori riduzioni delle spaziature dell'onboarding.
+Il pulsante Info richiama l'attenzione con un alone pulsante fino alla prima apertura del tutorial;
+le aperture dall'onboarding e dall'intestazione delle pagine successive sono ricordate separatamente
+in `localStorage`. L'animazione non viene eseguita se è richiesta una riduzione del movimento.
 
 ---
 
@@ -629,6 +684,9 @@ Test principali (`src/test/`):
 | `avatar-offline.test.ts`          | generazione locale degli avatar                                                                                                                                 |
 | `store-load-safety.test.tsx`      | errori di lettura: niente salvataggio del profilo vuoto e possibilità di riprovare                                                                              |
 | `favorites-privacy.test.ts`       | preferiti locali, esclusione dagli snapshot e migrazione dei vecchi consigliati                                                                                 |
+| `one-by-one.test.tsx`           | valori rapidi normali/critici, salvataggio, navigazione e completamento Fare/Ricevere |
+| `answer-slider.test.tsx`       | trascinamento del cursore, traccia non cliccabile e tastiera |
+| `request-cooldown.test.ts`      | timer incrementale globale, reset dopo 24 ore e invii concorrenti |
 | `trio.test.ts`                    | punteggi del trio Io/Luna/Sole con la matematica reale: tabelle per categoria a due e a tre, matrici delle critiche, margini, viste bloccate/sbloccate, privacy |
 | `trio-compare-ui.test.tsx`        | schermata di confronto con il trio: scheda password, stime "≈", sblocco, commenti, confronto a tre                                                              |
 
@@ -667,6 +725,10 @@ test è di 20 secondi (`vitest.config.ts`).
 | Stato locale e caricamento | [db.ts](../src/lib/db.ts), [store.tsx](../src/lib/store.tsx)                                                 |
 | Snapshot e validazione     | [types.ts](../src/lib/types.ts)                                                                              |
 | Domande e visibilità       | [questions.ts](../src/lib/questions.ts), [visibility.ts](../src/lib/visibility.ts)                           |
+| Barra e modalità guidata | [CategoryControls.tsx](../src/components/CategoryControls.tsx), [OneByOneDialog.tsx](../src/components/OneByOneDialog.tsx), [one-by-one.ts](../src/lib/one-by-one.ts) |
+| Slider trascinabile | [AnswerSlider.tsx](../src/components/AnswerSlider.tsx) |
+| Timer delle richieste | [request-cooldown.ts](../src/lib/request-cooldown.ts), [Rubrica](../src/routes/rubrica.tsx), [qr-invite.ts](../src/lib/qr-invite.ts) |
+| Screenshot locali | [schermate dei profili di prova](screenshots/) |
 | Compatibilità e grafico    | [compat.ts](../src/lib/compat.ts), [compat-map.ts](../src/lib/compat-map.ts)                                 |
 | Crittografia e scomparti   | [password-crypto.ts](../src/lib/password-crypto.ts), [protection.ts](../src/lib/protection.ts)               |
 | Sblocchi dei contatti      | [unlock-manager.ts](../src/lib/unlock-manager.ts), [unlocks.tsx](../src/lib/unlocks.tsx)                     |

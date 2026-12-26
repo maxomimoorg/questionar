@@ -7,15 +7,26 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
+## What Lovable manages
+
+Rules outside this block are the project's own. Change the pieces below in
+Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
+connected, `send_message` asks Lovable to do it; otherwise ask the user to
+use the editor.
+
+- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+  Ask Lovable to change the schema.
+- **Generated files.** Do not edit a file whose header says it is automatically
+  generated.
+- **AI gateway.** Keep model calls on Lovable's gateway, and keep
+  `LOVABLE_API_KEY` out of browser code.
+- **Connectors.** Lovable provides native connectors. `list_connectors` shows
+  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
+  connector is enabled, calls go through the connector gateway and need
+  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
+  own key and store it in Secrets.
+- **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Preserve the imported QuestionAR TanStack routes and shared app frame; the uploaded app is the product, not a replacement landing page.
-- Keep profile data in the existing browser IndexedDB store and PNG/P2P transport; no hosted persistence is required for this zero-server app.
-- Reuse ProfileTagChip and nextTagState in tutorial demos so the demonstrated tag states match the editor.
-- Keep heading/structural brand tokens separate from primary actions; use the shared Button default variant for solid CTAs so both theme modes retain consistent action colors and glow.
-- Resolve QR ink from semantic CSS tokens into a hex canvas color for the QR library; use high-contrast structural ink rather than decorative accents to preserve scanning.
-- Keep original graphics in public/ and the icon-generation master and script in src/logo.png and scripts/generate-icons.mjs; local static references keep GitHub/Cloudflare Pages deployments independent of Lovable asset hosting.
-- Diagnostic mode lives in src/lib/diagnostics and is a no-op unless activated; app code may only call recordEvent with allow-listed technical events, keeping user data out of reports.
-
-- Keep request throttling in the shared client request gate for manual and QR sends; the relay protocol and per-handle behavior stay unchanged.
-- Reuse AnswerSlider and shared visibility/completion rules in one-by-one mode so partial reciprocal answers and hidden categories remain consistent.
+- Preserve the imported QuestionAR routes, local IndexedDB/P2P architecture and original static graphics, including src/logo.png and scripts/generate-icons.mjs; this is a faithful zero-server source import, not a replacement app.
