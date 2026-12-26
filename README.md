@@ -1,5 +1,7 @@
 # QuestionAR
 
+Prova subito l’app su [questionar.date](https://questionar.date).
+
 L'anti-dating app per connessioni reali: questionario di compatibilità, 100% zero-server
 (dati in IndexedDB, scambio P2P cifrato tramite il relay Cloudflare in `relay/`, backup PNG steganografici).
 Il questionario generale ed Erotismo si possono proteggere con due password indipendenti: gli altri

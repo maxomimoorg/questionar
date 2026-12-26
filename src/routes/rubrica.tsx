@@ -12,6 +12,7 @@ import { percentColor } from "@/lib/color";
 import { qrColors } from "@/lib/qr-colors";
 import { averageCompatDetail, formatCompat } from "@/lib/compat";
 import { usePeer } from "@/lib/peer";
+import { useRequestWait, formatRequestWait } from "@/lib/request-cooldown";
 import { captureInvite, clearInvite } from "@/lib/qr-invite";
 import { boxesOf, protectedFieldsOf, protectedSectionsOf, resolveSnapshot } from "@/lib/protection";
 import { exportBackupPng, importBackupPng, type BackupPayload } from "@/lib/stego";
@@ -71,6 +72,7 @@ function RubricaPage() {
     mode,
     issue,
   } = usePeer();
+  const { wait: requestWait, busy: sendingRequest } = useRequestWait();
   const { unlocked } = useUnlocks();
   const [pendingBackup, setPendingBackup] = useState<BackupPayload | null>(null);
   const navigate = useNavigate();
@@ -280,11 +282,14 @@ function RubricaPage() {
                 }}
                 size="icon"
                 className="size-10 rounded-xl"
+                disabled={requestWait > 0 || sendingRequest}
                 aria-label="Cerca utente online e invia richiesta"
               >
                 <UserPlus size={18} />
               </Button>
             </div>
+
+            {requestWait > 0 && <p role="status" className="text-[12px] text-muted-foreground">Attendi {formatRequestWait(requestWait)} prima di inviare un’altra richiesta.</p>}
 
             <div className="relative flex items-center justify-center">
               <span className="absolute w-full border-t border-input" />

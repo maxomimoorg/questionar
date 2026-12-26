@@ -20,16 +20,19 @@ export function ExpandAllPill({
   openStates,
   onSet,
   leading,
+  first,
 }: {
   openStates: boolean[];
   onSet: (open: boolean) => void;
   /** Rendered just to the left of the pill (e.g. the questionnaire's password pill). */
   leading?: ReactNode;
+  first?: ReactNode;
 }) {
   const action = expandAllAction(openStates);
   const disabled = openStates.length === 0;
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className={first ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 [&>button]:min-w-0 [&>button]:justify-center [&>button]:px-2 [&>button]:text-[10px] sm:gap-2 sm:[&>button]:px-3 sm:[&>button]:text-[12px]" : "flex flex-wrap items-center justify-end gap-2"}>
+      {first}
       {leading}
       <button
         type="button"

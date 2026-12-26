@@ -1,0 +1,54 @@
+{
+  "source": "https://github.com/maxomimoorg/questionar/tree/beta",
+  "capabilities": [
+    {
+      "capability": "IndexedDB local profiles",
+      "source": "beta",
+      "outcome": "preserve",
+      "status": "verification_pending",
+      "next_action": "tests and browser"
+    },
+    {
+      "capability": "P2P Cloudflare relay and QR invites",
+      "source": "beta",
+      "outcome": "preserve",
+      "status": "verification_pending",
+      "next_action": "tests and browser"
+    },
+    {
+      "capability": "PNG backups",
+      "source": "beta",
+      "outcome": "preserve",
+      "status": "verification_pending",
+      "next_action": "tests and browser"
+    },
+    {
+      "capability": "password-protected questionnaires",
+      "source": "beta",
+      "outcome": "preserve",
+      "status": "verification_pending",
+      "next_action": "tests and browser"
+    },
+    {
+      "capability": "favorites and fixed emoji grid",
+      "source": "beta",
+      "outcome": "preserve",
+      "status": "verification_pending",
+      "next_action": "tests and browser"
+    },
+    {
+      "capability": "diagnostics",
+      "source": "beta",
+      "outcome": "preserve",
+      "status": "verification_pending",
+      "next_action": "tests and browser"
+    },
+    {
+      "capability": "static local assets",
+      "source": "beta",
+      "outcome": "preserve",
+      "status": "verification_pending",
+      "next_action": "tests and browser"
+    }
+  ]
+}
