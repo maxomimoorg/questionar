@@ -12,11 +12,13 @@ type SliderProps = {
   label?: string;
 };
 
-/** One answer slider: drag the thumb, tap anywhere on the track, or use the arrow keys. */
+/** One answer slider: drag the thumb or use the arrow keys; the track never records taps. */
 export function AnswerSlider({ value, answered, onCommit, label }: SliderProps) {
   const [dragValue, setDragValue] = useState<number | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  const startX = useRef(0);
+  const moved = useRef(false);
 
   const shown = dragValue ?? value;
   // Colours only recalculate on release, never during the drag.
@@ -31,12 +33,14 @@ export function AnswerSlider({ value, answered, onCommit, label }: SliderProps) 
     return Math.round(Math.min(1, Math.max(0, ratio)) * 100);
   }, []);
 
-  // The track captures the pointer, so even a very quick tap delivers its release here.
+  // Only the thumb starts a drag; vertical gestures on the track scroll the page.
   const start = (e: ReactPointerEvent, from: number) => {
     e.preventDefault();
     dragging.current = true;
+    startX.current = e.clientX;
+    moved.current = false;
     try {
-      trackRef.current?.setPointerCapture(e.pointerId);
+      e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
       /* capture unsupported: move/up still reach the track while the pointer is over it */
     }
@@ -44,6 +48,7 @@ export function AnswerSlider({ value, answered, onCommit, label }: SliderProps) 
   };
   const move = (e: ReactPointerEvent) => {
     if (!dragging.current) return;
+    if (Math.abs(e.clientX - startX.current) >= 2) moved.current = true;
     setDragValue(valueFromClientX(e.clientX));
   };
   const end = (e: ReactPointerEvent) => {
@@ -51,7 +56,7 @@ export function AnswerSlider({ value, answered, onCommit, label }: SliderProps) 
     dragging.current = false;
     const v = valueFromClientX(e.clientX);
     setDragValue(null);
-    onCommit(v);
+    if (moved.current) onCommit(v);
   };
 
   const glyph = thumbGlyph(shown);
@@ -68,12 +73,7 @@ export function AnswerSlider({ value, answered, onCommit, label }: SliderProps) 
       )}
       <div
         ref={trackRef}
-        className="relative h-9 flex-1 touch-none select-none"
-        // Tap on the track: jump there and keep dragging from that point.
-        onPointerDown={(e) => start(e, valueFromClientX(e.clientX))}
-        onPointerMove={move}
-        onPointerUp={end}
-        onPointerCancel={end}
+        className="relative h-9 flex-1 touch-pan-y select-none"
       >
         {/* two adjacent segments; only one gets filled */}
         <div className="absolute inset-x-0 top-1/2 flex h-2.5 -translate-y-1/2 overflow-hidden rounded-full">
@@ -109,7 +109,12 @@ export function AnswerSlider({ value, answered, onCommit, label }: SliderProps) 
             e.stopPropagation();
             start(e, shown);
           }}
+          onPointerMove={move}
+          onPointerUp={end}
+          onPointerCancel={() => { dragging.current = false; setDragValue(null); }}
+          onLostPointerCapture={() => { dragging.current = false; setDragValue(null); }}
           onKeyDown={(e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.preventDefault();
             if (e.key === "ArrowLeft") onCommit(Math.max(0, shown - 1));
             if (e.key === "ArrowRight") onCommit(Math.min(100, shown + 1));
           }}

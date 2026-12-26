@@ -6,6 +6,7 @@ import { CategoryHeader, ExpandAllPill } from "@/components/CategoryControls";
 import { PasswordControl } from "@/components/PasswordProtection";
 import { QuestionCard } from "@/components/QuestionCard";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { OneByOneDialog } from "@/components/OneByOneDialog";
 
 import {
   CUSTOM_TYPE_LABELS,
@@ -59,6 +60,7 @@ export function Questionnaire({
     addCustomQuestion,
     clearAnswers,
   } = useStore();
+  const [oneByOneOpen, setOneByOneOpen] = useState(false);
   const [clearCat, setClearCat] = useState<{ key: string; label: string } | null>(null);
   const [newText, setNewText] = useState("");
   const [newType, setNewType] = useState<QuestionType>("similarity");
@@ -101,6 +103,7 @@ export function Questionnaire({
   return (
     <>
       <ExpandAllPill
+        first={<button type="button" aria-haspopup="dialog" onClick={() => setOneByOneOpen(true)} className="rounded-full bg-surface-2 px-3 py-1.5 text-[12px] font-semibold">1 alla volta</button>}
         leading={<PasswordControl section={section} />}
         openStates={visibleCats.map((c) => isOpen(c.key))}
         onSet={(open) =>
@@ -110,6 +113,8 @@ export function Questionnaire({
           )
         }
       />
+
+      {oneByOneOpen && <OneByOneDialog section={section} onClose={() => setOneByOneOpen(false)} />}
 
       {categories.length === 0 && emptyText && (
         <p className="section-card text-[14px] text-muted-foreground">{emptyText}</p>

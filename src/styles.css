@@ -621,7 +621,25 @@
   scroll-behavior: smooth;
   overscroll-behavior: contain;
 }
+
+@keyframes tutorial-attention-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 0 3px var(--color-accent), var(--shadow-action-glow);
+  }
+}
+
+.tutorial-attention {
+  animation: tutorial-attention-ring 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tutorial-attention {
+    animation: none;
+  }
   .info-scroll {
     scroll-behavior: auto;
   }

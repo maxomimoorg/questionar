@@ -4,6 +4,7 @@ import { InfoModal } from "./InfoModal";
 import { generateKeyPair } from "@/lib/keys";
 import { clearOnboardingGrid, loadOrRollGrid } from "@/lib/onboarding-grid";
 import { useStore } from "@/lib/store";
+import { useTutorialAttention } from "@/lib/tutorial-attention";
 import { Button } from "@/components/ui/button";
 
 export function Onboarding() {
@@ -13,6 +14,7 @@ export function Onboarding() {
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const { needsAttention, markOpened } = useTutorialAttention("onboarding");
   // Rendered only after the local store has loaded (client side), so storage is available.
   const [grid] = useState(() => loadOrRollGrid());
 
@@ -50,18 +52,20 @@ export function Onboarding() {
 
   return (
     <div className="app-shell safe-top safe-bottom flex min-h-screen flex-col justify-center gap-5 py-10">
-      <div className="text-center">
+      <div className="flex items-center gap-3">
         <img
           src="/logo.png"
           alt="Logo QuestionAR"
           width={88}
           height={88}
-          className="mx-auto mb-3 size-[88px] rounded-lg object-contain"
+          className="size-[88px] shrink-0 rounded-full object-cover"
         />
-        <h1 className="text-2xl">QuestionAR</h1>
-        <p className="mt-1 text-[12px] text-muted-foreground">
-          Compatibilità tra profili, tutto salvato solo sul tuo dispositivo.
-        </p>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl">QuestionAR</h1>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Compatibilità tra profili, tutto salvato solo sul tuo dispositivo.
+          </p>
+        </div>
       </div>
 
       <div className="section-card space-y-3">
@@ -125,8 +129,11 @@ export function Onboarding() {
       <div className="flex gap-2">
         <Button
           variant="secondary"
-          onClick={() => setInfoOpen(true)}
-          className="h-auto rounded-2xl px-5 py-3"
+          onClick={() => {
+            markOpened();
+            setInfoOpen(true);
+          }}
+          className={`h-auto rounded-2xl px-5 py-3 ${needsAttention ? "tutorial-attention" : ""}`}
         >
           Info
         </Button>

@@ -16,6 +16,7 @@ import { RELAY_URL, relayWsUrl } from "./transport";
 import { useStore } from "./store";
 import { clearInvite, processInvite } from "./qr-invite";
 import { handleOf, type ProfileSnapshot } from "./types";
+import { limitedRequest, remainingSeconds, loadRequestWindow, formatRequestWait } from "./request-cooldown";
 
 type PeerCtx = {
   connected: boolean;
@@ -129,8 +130,8 @@ export function PeerProvider({ children }: { children: ReactNode }) {
       myHandle,
       contacts: () => storeRef.current.state.contacts,
       requests: () => storeRef.current.state.requests,
-      send: (h) => conn.sendRequest(h),
-      resend: (h) => conn.resendRequest(h),
+      send: (h) => limitedRequest(() => conn.sendRequest(h)),
+      resend: (h) => limitedRequest(async () => (await conn.resendRequest(h)) ? "sent" : "failed"),
       notify: (kind, text, id) => toast[kind](text, { id }),
     }).then((r) => {
       if (alive && r === "pending") timer = setTimeout(() => setInviteTick((t) => t + 1), 20000);
@@ -148,7 +149,11 @@ export function PeerProvider({ children }: { children: ReactNode }) {
       issue,
       relayConfigured: Boolean(relayWsUrl(RELAY_URL)),
       sendRequest: async (handle) => {
-        const r = (await connRef.current?.sendRequest(handle)) ?? "offline";
+        const r = await limitedRequest(async () => (await connRef.current?.sendRequest(handle)) ?? "offline");
+        if (r === "blocked") {
+          toast.info(`Attendi ${formatRequestWait(remainingSeconds(loadRequestWindow(), Date.now()))} prima di inviare un’altra richiesta`, { id: "request-wait" });
+          return;
+        }
         if (r === "offline")
           toast.error("Rete non disponibile: puoi comunque usare il backup PNG", {
             id: "net-offline",

@@ -175,10 +175,10 @@ function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]!;
 }
 
-/** 9 random emoji for the onboarding picker: 75% common, 20% uncommon, 5% rare. */
+/** 6 random emoji for the onboarding picker: 75% common, 20% uncommon, 5% rare. */
 export function rollPickerEmojis(): string[] {
   const out: string[] = [];
-  while (out.length < 9) {
+  while (out.length < 6) {
     const r = Math.random();
     const char = r < 0.75 ? pick(commons) : r < 0.95 ? pick(uncommons) : pick(rares);
     if (!out.includes(char)) out.push(char);

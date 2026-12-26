@@ -79,9 +79,9 @@ export type InviteDeps = {
   contacts: () => Contact[];
   requests: () => ConnectionRequest[];
   /** New request (adds the outgoing request, true only when the relay accepted it). */
-  send: (handle: string) => Promise<"sent" | "offline" | "failed">;
+  send: (handle: string) => Promise<"sent" | "offline" | "failed" | "blocked">;
   /** Re-sends the request message for an outgoing request that already exists. */
-  resend: (handle: string) => Promise<boolean>;
+  resend: (handle: string) => Promise<boolean | "sent" | "offline" | "failed" | "blocked">;
   notify: (kind: "info" | "success" | "error", text: string, id: string) => void;
   storage?: KV | null;
 };
@@ -111,6 +111,10 @@ async function run(d: InviteDeps): Promise<InviteResult> {
     d.notify("success", `Richiesta inviata a @${h}`, `sent-${h}`);
     return "sent";
   };
+  const blocked = (): InviteResult => {
+    d.notify("info", "Invito in attesa: prima deve terminare il timer delle richieste", "invite-wait");
+    return "pending";
+  };
   const wait = (): InviteResult => {
     d.notify("info", `Invito per @${h} in attesa: riprovo appena la rete torna`, "invite-wait");
     return "pending";
@@ -132,11 +136,14 @@ async function run(d: InviteDeps): Promise<InviteResult> {
       // Not started by this invite: the request was already sent before.
       if (!p.attempted) return drop("info", `Richiesta a @${h} già inviata`);
       // Interrupted earlier (reload during send): re-sending is idempotent for the receiver.
-      return (await d.resend(h)) ? done() : wait();
+      {
+        const r = await d.resend(h);
+        return r === "blocked" ? blocked() : r === true || r === "sent" ? done() : wait();
+      }
     case "send": {
       saveInvite({ ...p, attempted: true }, storage);
       const r = await d.send(h);
-      return r === "sent" ? done() : wait();
+      return r === "blocked" ? blocked() : r === "sent" ? done() : wait();
     }
   }
 }

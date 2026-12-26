@@ -1,43 +1,6 @@
-# QuestionAR — requested changes
-
-- [x] Restore original local graphics and icon-generation source from questionar-fixed.zip; remove CDN asset pointers and verify local PWA references without changing app logic (original bytes verified, local resources return 200, logos render, 28 tests pass).
-- [x] Apply the requested fuchsia/teal day and night tokens, primary/focus glow and coherent controls (tokens in src/styles.css: teal in light mode, neon fuchsia in dark mode, glow tokens for primary/focus).
-- [x] Verify day/night switching, palette fidelity, readability, tag appearance and existing tests (palette verified in browser across theme modes; tests pass).
-- [x] Import the uploaded app while preserving its zero-server behavior and existing appearance.
-- [x] Replace negative-tag X icons and labels with Ban/divieto; use destructive red without the white separator.
-- [x] Expand the tutorial with interactive tags, custom questions, rich bio, three-way/category comparisons, local privacy, PNG steganography and emoji collections.
-- [x] Run relevant tests and verify tag editing and the tutorial in the browser (26 tests passed; saved negative tags restored after reload; desktop/mobile tutorial verified without overflow or runtime errors).
-- [x] Add the local diagnostic mode (5 taps on the Info title): automatic checks, manual checklist, explicit JSON export, privacy-safe buffer; 43 tests pass, flow verified in Chromium dev preview.
-- [ ] Manual verification on real devices/installed PWA, offline and relay scenarios (developer to run via the checklist).
-- [x] Diagnostic report shows the real app version from package.json (1.0.0 verified).
-- [x] Onboarding keeps the same 9 emoji across reloads until the profile is created (verified in browser).
-- [x] Replace public "recommended profiles" with local-only favorites (confronto, rubrica, snapshot, backups).
-- [x] Add the "Resta in ascolto" standby sentinel in Rubrica (wake lock, dimmed view/PiP, keep-alive, manual stop).
-- [x] Remove the "Resta in ascolto" mode entirely; keep only the note that offline requests wait up to 72 hours (Rubrica, tutorial, docs).
-- [x] Update tutorial and docs; add tests for emoji persistence and removal of recommendations (57 tests pass).
-- [x] Bundle Nunito/Quicksand inside the app and make repeat launches fast (page fallback after 2.5 s, cached build files), with preview-safe registration (62 tests pass).
-- [x] Reciprocal Fare/Ricevere questions (20 chosen, reworded texts), crosswise compatibility, double slider, compare flows, tutorial, docs, tests (66 tests pass; sliders and comparison verified in browser).
-- [ ] Real-device check of the faster repeat launch and offline opening (works only in the published app).
-- [x] Partial reciprocal answers: an untouched Fare/Ricevere side is ignored, only computable flows count, scores and totals marked as estimates (~), tutorial and docs updated (75 tests pass; verified in browser).
-- [x] Robustness review: address-book estimates "~", extra edge-case tests.
-- [x] Error margin "±N%" (uncoloured) on partial estimates: questions, categories, totals, address book, tutorial, docs.
-- [x] Categories: expand/collapse all, completion counts, category hiding with independent per-question state, hidden sections (main + Erotismo).
-- [x] Erotismo: empty structure, discreet access pill, own page and comparison page, counted once in totals; tutorial, docs, diagnostics checklist, tests (90 pass).
-- [x] Erotismo content: 6 sub-categories (XA–XF) with 36 questions present in src/lib/questions.ts; author may still expand sparse categories (e.g. Feticismo) later.
-- [x] Missing icon files: logo-questionar.png saved as src/logo.png; favicon, logo, apple-touch-icon and icon-192/512 generated with scripts/generate-icons.mjs.
-- [x] Question counts confirmed by the author as current (43 Fare/Ricevere, 9 moved, Intimità fisica 7, Vanilla 8); tests and docs updated.
-- [x] Custom question type Normale/Complementare: chosen at creation, saved on the definition, carried through IndexedDB, snapshot, P2P, PNG backup and import (legacy/invalid = Normale); questionnaire, comparisons and per-question/category/total scores; tutorial, docs and tests.
-- [x] Reciprocal-question count test removed at the author's request (question-type counts no longer need checking); "Voyeurismo" is a normal (similarity) question; docs aligned to 42 Fare/Ricevere.
-- [x] Tutorial: shorter text, six clear chapters with live/animated demos (real slider and maths), sticky header, chapter auto-scroll, theme-token animations, licence folded; tests and docs reference updated.
-- [x] Tutorial demos quote only real questions and categories (with real counts), verified by tests.
-- [x] Comparison chart on /confronto and /confronto/erotismo: overall ring plus category bars always sorted by affinity; tapping a bar opens and scrolls to that category (Erotismo bar opens its page); tests.
-- [x] Fix review findings: /confronto without ?b= no longer errors, QR colours from theme tokens, /erotismo precached offline, Fast Refresh splits, handle check rewritten, project formatted (127 tests pass).
-- [x] Password protection per questionnaire (Generale on /, Erotismo on /erotismo): PBKDF2/AES-GCM compartments in snapshot, P2P and PNG; owner pill + modal; protected comparison with clear category averages, unlock card, progressive delay, IndexedDB unlock persistence per keyVersion, 3-way independence; tutorial feature + demo; docs; tests (153 tests pass; set/unlock/reload verified in browser).
-- [x] Technical review fixes: bio allow-list (stored, received and rendered), offline on-device avatars (also on PNG cards), saved-profile read failures never overwrite data (retry screen), profile tags filtered to known values; tests (165 pass).
-- [ ] Sincronizzazione multidispositivo (rimandata a data da destinarsi).
-- [x] Consolidate functional and technical documentation into docs/DOCUMENTAZIONE.md; update README links, source references, security limits and password cost descriptions.
-- [x] Trio di collaudo Io/Luna/Sole: punteggi verificati con la matematica reale (corretto Tempo di qualità Io–Luna: 74%, non 84%), matrice delle critiche a tre completata nel laboratorio (Altre dinamiche), test su punteggi, viste bloccate/sbloccate e confronto a tre (200 test passano), regola e capitolo test del manuale.
-- [ ] Decidere come trattare, nel confronto a tre con password, le categorie dove rispondono solo due persone (oggi stimate "≈", spariscono dopo lo sblocco; in attesa della scelta dell'autrice).
-- [x] Stime protette più realistiche: medie separate per tipo/ruolo, deviazione standard e margine d'errore (minimo ±12%), con fallback per i vecchi snapshot e test sul trio canonico.
-- [x] Corretto il "non-colore" della Bio su selezione e cursore collassato, verificato in Chromium; i 9 colori restano invariati.
-- [x] Rimossi i conteggi rigidi delle domande e rafforzata la migrazione di tutti i vecchi ID; 213 test passano con npm test, typecheck pulito.
+# Attività correnti
+- [x] Sistemare intestazione onboarding, griglia da 6 emoji e logo circolare.
+- [x] Aggiungere richiamo Info con prime aperture indipendenti e aggiornare i test.
+- [x] Verificare test e typecheck: 248 test superati, nessun errore; desktop e mobile a 320 px controllati.
+- [x] Fare commit in italiano.
+- [ ] Verifica su dispositivi reali e relay: attende prove dell’utente, fuori da questo intervento.

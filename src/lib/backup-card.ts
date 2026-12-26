@@ -282,7 +282,12 @@ export async function createBackupCard(payload: BackupPayload): Promise<HTMLCanv
   const ctx = contextOf(canvas);
   ctx.fillStyle = token("background");
   ctx.fillRect(0, 0, 700, 1000);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(94, 66, 54, 0, Math.PI * 2);
+  ctx.clip();
   ctx.drawImage(logo, 40, 12, 108, 108);
+  ctx.restore();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = token("name");
